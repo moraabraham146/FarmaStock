@@ -27,7 +27,7 @@
 
             <div class="col-md-6">
                 <label for="categoria_id" class="form-label">Categoría <span class="text-danger"> * </span> </label>
-                <select name="categoria_id" id="categoria_id"
+                <select name="categoria_id" id="categoria_id" required
                         class="form-select @error('categoria_id') is-invalid @enderror">
                     <option value="">Seleccione...</option>
                     @foreach ($categorias as $categoria)
@@ -46,11 +46,10 @@
             </div>
 
             <div class="col-md-6">
-                <label for="presentacion" class="form-label">Presentación</label>
-                <input type="text" name="presentacion" id="presentacion" maxlength="80" 
-                       class="form-control @error('presentacion') is-invalid @enderror"
-                       value="{{ old('presentacion') }}">
-                @error('presentacion') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                <label for="presentacion" class="form-label">Presentación <span class="text-danger">*</span></label>
+                <input type="text" name="presentacion" id="presentacion" maxlength="80" required
+                    class="form-control @error('presentacion') is-invalid @enderror"
+                    value="{{ old('presentacion') }}">
             </div>
 
             <div class="col-md-6">
@@ -69,7 +68,10 @@
 
             <div class="col-md-6">
                 <label for="stock_minimo" class="form-label">Stock mínimo (alerta de reposición)</label>
-                <input type="number" min="0" name="stock_minimo" id="stock_minimo">
+                <input type="number" min="0" name="stock_minimo" id="stock_minimo"
+                    class="form-control @error('stock_minimo') is-invalid @enderror"
+                    value="{{ old('stock_minimo', 5) }}">
+                @error('stock_minimo') <div class="invalid-feedback">{{ $message }}</div> @enderror
                 <div class="form-text">El stock inicia en 0. Se agrega con una entrada en Movimientos.</div>
             </div>
 
@@ -82,10 +84,7 @@
                 </div>
             </div>
         </div>
-
-        <div class="mt-4">
-            <button type="submit" class="btn btn-primary">Guardar</button>
-            <a href="#" class="btn btn-secondary">Cancelar</a>
-        </div>
-    </form>
-@endsection
+        <!-- Repite esta estructura para Nombre, Precio, etc. -->
+    </div>
+    <button type="submit" class="btn btn-primary mt-3">Guardar</button>
+</form>
