@@ -3,10 +3,17 @@
 @section('title', 'Proveedores')
 
 @section('content')
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h1 class="h3">Proveedores</h1>
-        <a href="{{ route('proveedores.create') }}" class="btn btn-primary">+ Nuevo proveedor</a>
-    </div>
+<div class="card shadow-sm">
+    <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h3 class="mb-0">Gestión de Proveedores</h3>
+                <p class="text-muted mb-0">Directorio de laboratorios y distribuidores.</p>
+            </div>
+            <a href="{{ route('proveedores.create') }}" class="btn btn-primary">
+                + Nuevo Proveedor
+            </a>
+        </div>
 
     <div class="card shadow-sm">
         <div class="table-responsive">

@@ -11,7 +11,7 @@
         <div class="row g-3">
             <div class="col-md-4">
                 <label for="rif" class="form-label">RIF <span class="text-danger">*</span></label>
-                <input type="text" name="rif" id="rif" maxlength="20" required
+                <input type="text" name="rif" id="rif" maxlength="20" placeholder="Ej: J-12345678-9" required 
                        class="form-control @error('rif') is-invalid @enderror"
                        value="{{ old('rif') }}">
                 @error('rif') <div class="invalid-feedback">{{ $message }}</div> @enderror
