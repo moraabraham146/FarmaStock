@@ -8,9 +8,7 @@
     <!-- Bootstrap 5.3.3 vía CDN -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     
-    <!-- Vite para inyectar tus estilos personalizados y JS -->
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-
+    
     <style>
         body {
             background-image: url("{{ asset('img/fondo.jpg') }}");
