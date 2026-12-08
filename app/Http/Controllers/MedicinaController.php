@@ -2,146 +2,136 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Medicina;
 use App\Models\Categoria;
+use App\Models\Medicina;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 /**
  * Controlador MedicinaController
- * 
- * Orquesta las operaciones CRUD (Crear, Leer, Actualizar, Eliminar) 
- * para el módulo de inventario de medicamentos en FarmaStock.
+ *
+ * Orquesta las operaciones CRUD para FarmaStock.
+ * Implementa validaciones estrictas y control transaccional ACID.
  */
 class MedicinaController extends Controller
 {
     /**
-     * Muestra el listado general de medicinas con Eager Loading de categorías.
-     * 
-     * @return \Illuminate\View\View
+     * Muestra el listado de medicinas.
      */
     public function index()
     {
-        // Optimizamos la consulta trayendo la categoría relacionada en una sola ejecución
         $medicinas = Medicina::with('categoria')->orderBy('created_at', 'desc')->get();
+
         return view('medicinas.index', compact('medicinas'));
     }
 
     /**
-     * Muestra el formulario para registrar un nuevo fármaco.
-     * 
-     * @return \Illuminate\View\View
+     * Muestra formulario de creación.
      */
     public function create()
     {
         $categorias = Categoria::all();
+
         return view('medicinas.create', compact('categorias'));
     }
 
     /**
-     * Almacena un nuevo registro de medicina aplicando control transaccional (ACID).
-     * 
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\RedirectResponse
+     * Almacena una nueva medicina con validación completa.
      */
     public function store(Request $request)
     {
-        // 1. Validación estricta de los datos de entrada según el esquema SQL
+        // 1. Validación estricta incluyendo campos obligatorios faltantes
         $request->validate([
-            'codigo'           => 'required|unique:medicinas,codigo|max:50',
-            'nombre'           => 'required|max:150',
-            'categoria_id'     => 'required|exists:categorias,id',
-            'precio_unitario'  => 'required|numeric|min:0',
-            'stock_minimo'     => 'nullable|integer|min:0',
+            'codigo' => 'required|unique:medicinas,codigo|max:50',
+            'nombre' => 'required|max:150',
+            'categoria_id' => 'required|exists:categorias,id',
+            'principio_activo' => 'required|max:150',
+            'presentacion' => 'required|max:80',
+            'laboratorio' => 'required|max:100',
+            'precio_unitario' => 'required|numeric|min:0',
+            'stock_minimo' => 'nullable|integer|min:0',
         ]);
 
-        // 2. Transacción de base de datos para asegurar integridad ante fallos
         DB::beginTransaction();
 
         try {
             Medicina::create([
-                'codigo'           => $request->codigo,
-                'nombre'           => $request->nombre,
-                'categoria_id'     => $request->categoria_id,
+                'codigo' => $request->codigo,
+                'nombre' => $request->nombre,
+                'categoria_id' => $request->categoria_id,
                 'principio_activo' => $request->principio_activo,
-                'presentacion'     => $request->presentacion,
-                'laboratorio'      => $request->laboratorio,
-                'precio_unitario'  => $request->precio_unitario,
-                'stock_minimo'     => $request->stock_minimo ?? 5,
-                'stock_total'      => 0, // Inicia en 0 hasta registrar entradas en almacén
-                'requiere_recipe'  => $request->has('requiere_recipe') ? true : false,
+                'presentacion' => $request->presentacion,
+                'laboratorio' => $request->laboratorio,
+                'precio_unitario' => $request->precio_unitario,
+                'stock_minimo' => $request->stock_minimo ?? 5,
+                'stock_total' => 0,
+                // Si el checkbox está marcado, retorna true, de lo contrario false
+                'requiere_recipe' => $request->has('requiere_recipe'),
             ]);
 
             DB::commit();
 
-            return redirect()->route('medicinas.index')
-                             ->with('success', 'Medicina registrada exitosamente.');
+            return redirect()->route('medicinas.index')->with('success', 'Medicina registrada exitosamente.');
 
-        } catch (\Exception $e) { 
+        } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withErrors(['error' => 'Error crítico al registrar la medicina: ' . $e->getMessage()])
-                         ->withInput();
+
+            return back()->withErrors(['error' => 'Error al registrar: '.$e->getMessage()])->withInput();
         }
     }
 
     /**
-     * Muestra el formulario de edición con los datos actuales de la medicina.
-     * 
-     * @param  int  $id
-     * @return \Illuminate\View\View
+     * Muestra formulario de edición.
      */
     public function edit($id)
     {
         $medicina = Medicina::findOrFail($id);
         $categorias = Categoria::all();
+
         return view('medicinas.edit', compact('medicina', 'categorias'));
     }
 
     /**
-     * Actualiza la información del fármaco seleccionado.
-     * 
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\RedirectResponse
+     * Actualiza medicina con validación robusta.
      */
     public function update(Request $request, $id)
     {
         $medicina = Medicina::findOrFail($id);
 
+        // Validación para update incluyendo campos faltantes
         $request->validate([
-            'codigo'           => 'required|max:50|unique:medicinas,codigo,' . $medicina->id,
-            'nombre'           => 'required|max:150',
-            'categoria_id'     => 'required|exists:categorias,id',
-            'precio_unitario'  => 'required|numeric|min:0',
+            'codigo' => 'required|max:50|unique:medicinas,codigo,'.$medicina->id,
+            'nombre' => 'required|max:150',
+            'categoria_id' => 'required|exists:categorias,id',
+            'principio_activo' => 'required|max:150',
+            'presentacion' => 'required|max:80',
+            'laboratorio' => 'required|max:100',
+            'precio_unitario' => 'required|numeric|min:0',
+            'stock_minimo' => 'required|integer|min:0', // Aseguramos que tome el valor de la vista
         ]);
 
         $medicina->update([
-            'codigo'           => $request->codigo,
-            'nombre'           => $request->nombre,
-            'categoria_id'     => $request->categoria_id,
+            'codigo' => $request->codigo,
+            'nombre' => $request->nombre,
+            'categoria_id' => $request->categoria_id,
             'principio_activo' => $request->principio_activo,
-            'presentacion'     => $request->presentacion,
-            'laboratorio'      => $request->laboratorio,
-            'precio_unitario'  => $request->precio_unitario,
-            'requiere_recipe'  => $request->has('requiere_recipe') ? true : false,
+            'presentacion' => $request->presentacion,
+            'laboratorio' => $request->laboratorio,
+            'precio_unitario' => $request->precio_unitario,
+            'stock_minimo' => $request->stock_minimo, // Ahora sí guarda el valor de edición
+            'requiere_recipe' => $request->has('requiere_recipe'),
         ]);
 
-        return redirect()->route('medicinas.index')
-                         ->with('success', 'Medicina actualizada correctamente.');
+        return redirect()->route('medicinas.index')->with('success', 'Medicina actualizada correctamente.');
     }
 
     /**
-     * Remueve lógicamente o elimina la medicina del inventario.
-     * 
-     * @param  int  $id
-     * @return \Illuminate\Http\RedirectResponse
+     * Elimina registro.
      */
     public function destroy($id)
     {
-        $medicina = Medicina::findOrFail($id);
-        $medicina->delete();
+        Medicina::findOrFail($id)->delete();
 
-        return redirect()->route('medicinas.index')
-                         ->with('success', 'Medicina eliminada del catálogo.');
+        return redirect()->route('medicinas.index')->with('success', 'Medicina eliminada.');
     }
 }
