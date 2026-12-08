@@ -3,17 +3,13 @@
 @section('title', 'Proveedores')
 
 @section('content')
-<div class="card shadow-sm">
-    <div class="card-body">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <div>
-                <h3 class="mb-0">Gestión de Proveedores</h3>
-                <p class="text-muted mb-0">Directorio de laboratorios y distribuidores.</p>
-            </div>
-            <a href="{{ route('proveedores.create') }}" class="btn btn-primary">
-                + Nuevo Proveedor
-            </a>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h1 class="h3 mb-0">Gestión de Proveedores</h1>
+           
         </div>
+        <a href="{{ route('proveedores.create') }}" class="btn btn-success">+ Nuevo proveedor</a>
+    </div>
 
     <div class="card shadow-sm">
         <div class="table-responsive">
@@ -35,12 +31,12 @@
                             <td>{{ $proveedor->telefono ?? '—' }}</td>
                             <td>{{ $proveedor->correo ?? '—' }}</td>
                             <td class="text-end">
-                                <a href="{{ route('proveedores.edit', $proveedor->id) }}" class="btn btn-sm btn-secondary">Editar</a>
+                                <a href="{{ route('proveedores.edit', $proveedor->id) }}" class="btn btn-sm btn-warning">Editar</a>
                                 <form action="{{ route('proveedores.destroy', $proveedor->id) }}" method="POST" class="d-inline"
                                       onsubmit="return confirm('¿Eliminar {{ $proveedor->razon_social }}?');">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-secondary">Eliminar</button>
+                                    <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
                                 </form>
                             </td>
                         </tr>
