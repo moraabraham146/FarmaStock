@@ -111,7 +111,7 @@
             </div>
 
             <div class="mt-4 d-flex gap-2">
-                <button type="submit" class="btn btn-primary">Guardar Movimiento</button>
+                <button type="submit" class="btn btn-secondary">Guardar Movimiento</button>
                 <a href="{{ route('movimientos.index') }}" class="btn btn-secondary">Cancelar</a>
             </div>
         </form>

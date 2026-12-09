@@ -8,7 +8,7 @@
             <h1 class="h3 mb-0">Gestión de Proveedores</h1>
            
         </div>
-        <a href="{{ route('proveedores.create') }}" class="btn btn-success">+ Nuevo proveedor</a>
+        <a href="{{ route('proveedores.create') }}" class="btn btn-primary">+ Nuevo proveedor</a>
     </div>
 
     <div class="card shadow-sm">
