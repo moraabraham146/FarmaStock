@@ -14,7 +14,7 @@
         <button type="button" class="btn btn-light" data-filtro="salida">Salidas</button>
     </div>
 
-    <div class="card border-0">
+    <div class="card shadow-sm">
         <div class="table-responsive">
             <table class="table table-hover align-middle mb-0">
                 <thead class="table-light">
