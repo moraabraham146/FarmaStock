@@ -97,7 +97,7 @@
         </div>
 
         <div class="mt-4">
-            <button type="submit" class="btn btn-primary">Actualizar</button>
+            <button type="submit" class="btn btn-secondary">Actualizar</button>
             <a href="{{ route('medicinas.index') }}" class="btn btn-secondary">Cancelar</a>
         </div>
     </form>
