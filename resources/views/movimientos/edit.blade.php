@@ -99,7 +99,7 @@
         </div>
 
         <div class="mt-4">
-            <button type="submit" class="btn btn-success">Actualizar</button>
+            <button type="submit" class="btn btn-secondary">Actualizar</button>
             <a href="{{ route('movimientos.index') }}" class="btn btn-secondary">Cancelar</a>
         </div>
     </form>

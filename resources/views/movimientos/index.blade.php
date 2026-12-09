@@ -4,8 +4,8 @@
 
 @section('content')
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <h1 class="h3 bg-white bg-opacity-75 rounded p-2 mb-0">Movimientos de inventario</h1>
-        <a href="{{ route('movimientos.create') }}" class="btn btn-success">+ Registrar movimiento</a>
+        <h1 class="h3 mb-0">Movimientos de inventario</h1>
+        <a href="{{ route('movimientos.create') }}" class="btn btn-primary">+ Registrar movimiento</a>
     </div>
 
     <div class="btn-group mb-3" role="group" aria-label="Filtrar por tipo">
@@ -37,9 +37,9 @@
                             <td class="text-nowrap">{{ $movimiento->created_at->format('d/m/Y H:i') }}</td>
                             <td>
                                 @if ($movimiento->tipo === 'entrada')
-                                    <span class="badge bg-success">Entrada</span>
+                                    <span class="badge bg-secondary">Entrada</span>
                                 @else
-                                    <span class="badge bg-danger">Salida</span>
+                                    <span class="badge bg-secondary">Salida</span>
                                 @endif
                             </td>
                             <td>{{ $movimiento->medicina->nombre }}</td>
@@ -54,12 +54,12 @@
                             <td>{{ $movimiento->motivo }}</td>
                             <td>{{ $movimiento->user->name ?? '—' }}</td>
                             <td class="text-end text-nowrap">
-                                <a href="{{ route('movimientos.edit', $movimiento->id) }}" class="btn btn-sm btn-warning">Editar</a>
+                                <a href="{{ route('movimientos.edit', $movimiento->id) }}" class="btn btn-sm btn-secondary">Editar</a>
                                 <form action="{{ route('movimientos.destroy', $movimiento->id) }}" method="POST" class="d-inline"
                                       onsubmit="return confirm('Se eliminará el movimiento y se revertirá su efecto en el stock. ¿Continuar?');">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+                                    <button type="submit" class="btn btn-sm btn-secondary">Eliminar</button>
                                 </form>
                             </td>
                         </tr>

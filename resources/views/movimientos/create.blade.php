@@ -3,9 +3,9 @@
 @section('title', 'Registrar movimiento')
 
 @section('content')
-    <h1 class="h3 bg-white bg-opacity-75 rounded p-2 d-inline-block mb-3">Registrar movimiento</h1>
+    <h1 class="h3 mb-3">Registrar movimiento</h1>
 
-    <form action="{{ route('movimientos.store') }}" method="POST" class="card card-body shadow-sm">
+    <form action="{{ route('movimientos.store') }}" method="POST" class="card card-body border-0">
         @csrf
 
         <div class="row g-3">
@@ -101,7 +101,7 @@
         </div>
 
         <div class="mt-4">
-            <button type="submit" class="btn btn-success">Registrar</button>
+            <button type="submit" class="btn btn-secondary">Registrar</button>
             <a href="{{ route('movimientos.index') }}" class="btn btn-secondary">Cancelar</a>
         </div>
     </form>
