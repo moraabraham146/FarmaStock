@@ -101,7 +101,7 @@
         </div>
 
         <div class="mt-4">
-            <button type="submit" class="btn btn-success">Registrar</button>
+            <button type="submit" class="btn btn-secondary">Registrar</button>
             <a href="{{ route('movimientos.index') }}" class="btn btn-secondary">Cancelar</a>
         </div>
     </form>
