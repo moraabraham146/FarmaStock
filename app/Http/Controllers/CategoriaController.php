@@ -13,8 +13,15 @@ class CategoriaController extends Controller
     public function index()
     {
         $categorias = Categoria::all();
-
         return view('categorias.index', compact('categorias'));
+    }
+
+    /**
+     * Muestra el formulario para crear una nueva categoría.
+     */
+    public function create()
+    {
+        return view('categorias.create');
     }
 
     /**
@@ -32,3 +39,4 @@ class CategoriaController extends Controller
         return redirect()->route('categorias.index')->with('success', 'Categoría creada con éxito.');
     }
 }
+
