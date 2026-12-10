@@ -17,7 +17,7 @@ Route::resource('categorias', CategoriaController::class);
 Route::resource('proveedores', ProveedorController::class)->parameters(['proveedores' => 'proveedor']);
 Route::resource('movimientos', MovimientoController::class);
 
-// Nota: Para la ruta '/inventario', si es una vista especial, se puede crear así:
+// Ruta del módulo de inventario general (carpeta resources/views/almacen)
 Route::get('/inventario', function () {
-    return view('inventario.index'); // Hay que asegurar de tener esta vista creada
-});
+    return view('almacen.index');
+})->name('inventario.index');

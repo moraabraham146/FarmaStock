@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Lote;
 use App\Models\Medicina;
 use App\Models\MovimientoInventario;
 use App\Models\Proveedor;
@@ -72,6 +73,83 @@ class MovimientoCrudTest extends TestCase
 
         $this->assertSame(35, $medicina->fresh()->stock_total);
         $this->assertDatabaseCount('users', 1);
+    }
+
+    public function test_store_entrada_creates_lote_with_numero_lote_and_fecha_vencimiento(): void
+    {
+        $medicina = Medicina::factory()->create(['stock_total' => 0]);
+
+        $response = $this->post(route('movimientos.store'), [
+            'medicina_id' => $medicina->id,
+            'tipo' => 'entrada',
+            'cantidad' => 12,
+            'numero_lote' => 'LOT-2026-A1',
+            'fecha_vencimiento' => '2027-08-15',
+            'motivo' => 'Ingreso inicial con lote',
+        ]);
+
+        $response->assertRedirect(route('movimientos.index'));
+        $response->assertSessionHasNoErrors();
+
+        $lote = Lote::query()
+            ->where('medicina_id', $medicina->id)
+            ->where('numero_lote', 'LOT-2026-A1')
+            ->first();
+
+        $this->assertNotNull($lote);
+        $this->assertSame('2027-08-15', $lote->fecha_vencimiento->toDateString());
+        $this->assertSame(12, $lote->cantidad_actual);
+        $this->assertSame(12, $medicina->fresh()->stock_total);
+        $this->assertDatabaseHas('movimientos_inventario', [
+            'medicina_id' => $medicina->id,
+            'lote_id' => $lote->id,
+            'cantidad' => 12,
+        ]);
+    }
+
+    public function test_store_entrada_updates_existing_lote_and_accumulates_stock(): void
+    {
+        $medicina = Medicina::factory()->create(['stock_total' => 10]);
+        $lote = Lote::factory()->create([
+            'medicina_id' => $medicina->id,
+            'numero_lote' => 'LOT-EXIST-01',
+            'fecha_vencimiento' => '2027-01-10',
+            'cantidad_actual' => 10,
+        ]);
+
+        $response = $this->post(route('movimientos.store'), [
+            'medicina_id' => $medicina->id,
+            'tipo' => 'entrada',
+            'cantidad' => 8,
+            'numero_lote' => 'LOT-EXIST-01',
+            'fecha_vencimiento' => '2027-06-30',
+            'motivo' => 'Reposición mismo lote',
+        ]);
+
+        $response->assertRedirect(route('movimientos.index'));
+        $response->assertSessionHasNoErrors();
+
+        $this->assertDatabaseCount('lotes', 1);
+        $this->assertSame('2027-06-30', $lote->fresh()->fecha_vencimiento->toDateString());
+        $this->assertSame(18, $lote->fresh()->cantidad_actual);
+        $this->assertSame(18, $medicina->fresh()->stock_total);
+    }
+
+    public function test_store_requires_fecha_vencimiento_when_numero_lote_is_provided(): void
+    {
+        $medicina = Medicina::factory()->create(['stock_total' => 5]);
+
+        $response = $this->post(route('movimientos.store'), [
+            'medicina_id' => $medicina->id,
+            'tipo' => 'entrada',
+            'cantidad' => 5,
+            'numero_lote' => 'LOT-SIN-FECHA',
+            'motivo' => 'Prueba validación',
+        ]);
+
+        $response->assertSessionHasErrors('fecha_vencimiento');
+        $this->assertDatabaseCount('lotes', 0);
+        $this->assertSame(5, $medicina->fresh()->stock_total);
     }
 
     public function test_store_salida_decrements_stock(): void

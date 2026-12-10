@@ -50,14 +50,36 @@ class MovimientoController extends Controller
 
     /**
      * Registra un nuevo movimiento de inventario y actualiza el stock.
+     *
+     * En entradas con número de lote, crea o actualiza el lote correspondiente
+     * dentro de la misma transacción de base de datos.
      */
     public function store(Request $request): RedirectResponse
     {
         $validated = $this->validateMovimiento($request);
 
-        DB::transaction(function () use ($validated): void {
+        DB::beginTransaction();
+
+        try {
             $medicina = Medicina::query()->lockForUpdate()->findOrFail($validated['medicina_id']);
-            $lote = $this->resolveLockedLote($validated['lote_id'] ?? null, $medicina->id);
+            $lote = null;
+
+            if ($validated['tipo'] === 'entrada' && ! empty($validated['numero_lote'])) {
+                $lote = Lote::query()->updateOrCreate(
+                    [
+                        'medicina_id' => $medicina->id,
+                        'numero_lote' => $validated['numero_lote'],
+                    ],
+                    [
+                        'fecha_vencimiento' => $validated['fecha_vencimiento'],
+                    ]
+                );
+
+                // Recargamos con bloqueo para obtener el cantidad_actual real antes de incrementarlo.
+                $lote = Lote::query()->lockForUpdate()->findOrFail($lote->id);
+            } else {
+                $lote = $this->resolveLockedLote($validated['lote_id'] ?? null, $medicina->id);
+            }
 
             $delta = $validated['tipo'] === 'entrada'
                 ? (int) $validated['cantidad']
@@ -94,11 +116,23 @@ class MovimientoController extends Controller
                 $lote->cantidad_actual += $delta;
                 $lote->save();
             }
-        });
 
-        return redirect()
-            ->route('movimientos.index')
-            ->with('success', 'Movimiento de inventario registrado y stock actualizado.');
+            DB::commit();
+
+            return redirect()
+                ->route('movimientos.index')
+                ->with('success', 'Movimiento de inventario registrado y stock actualizado.');
+        } catch (ValidationException $e) {
+            DB::rollBack();
+
+            throw $e;
+        } catch (\Throwable $e) {
+            DB::rollBack();
+
+            return back()
+                ->withErrors(['error' => 'Error al procesar movimiento: '.$e->getMessage()])
+                ->withInput();
+        }
     }
 
     /**
@@ -279,6 +313,8 @@ class MovimientoController extends Controller
         return $request->validate([
             'medicina_id' => ['required', 'integer', 'exists:medicinas,id'],
             'lote_id' => ['nullable', 'integer', 'exists:lotes,id'],
+            'numero_lote' => ['nullable', 'string', 'max:60'],
+            'fecha_vencimiento' => ['nullable', 'date', 'required_with:numero_lote'],
             'proveedor_id' => ['nullable', 'integer', 'exists:proveedores,id'],
             'tipo' => ['required', Rule::in(['entrada', 'salida'])],
             'cantidad' => ['required', 'integer', 'min:1'],
