@@ -6,7 +6,7 @@
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h1 class="h3 mb-0">{{ $medicina->nombre }}</h1>
         <div>
-            <a href="{{ route('medicinas.edit', $medicina->id) }}" class="btn btn-warning">Editar</a>
+            <a href="{{ route('medicinas.edit', $medicina->id) }}" class="btn btn-secondary">Editar</a>
             <a href="{{ route('medicinas.index') }}" class="btn btn-secondary">Volver</a>
         </div>
     </div>

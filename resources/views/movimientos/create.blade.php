@@ -60,6 +60,23 @@
                 @error('proveedor_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
 
+            <div class="col-md-6 solo-entrada">
+                <label for="numero_lote" class="form-label">N.º de lote (nuevo o existente)</label>
+                <input type="text" name="numero_lote" id="numero_lote" maxlength="60"
+                       class="form-control @error('numero_lote') is-invalid @enderror"
+                       value="{{ old('numero_lote') }}">
+                @error('numero_lote') <div class="invalid-feedback">{{ $message }}</div> @enderror
+            </div>
+
+            <div class="col-md-6 solo-entrada">
+                <label for="fecha_vencimiento" class="form-label">Fecha de vencimiento</label>
+                <input type="date" name="fecha_vencimiento" id="fecha_vencimiento"
+                       class="form-control @error('fecha_vencimiento') is-invalid @enderror"
+                       value="{{ old('fecha_vencimiento') }}">
+                @error('fecha_vencimiento') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                <div class="form-text">Obligatoria si indicas un número de lote.</div>
+            </div>
+
             <div class="col-md-4">
                 <label for="cantidad" class="form-label">Cantidad <span class="text-danger">*</span></label>
                 <input type="number" min="1" name="cantidad" id="cantidad" required

@@ -27,7 +27,7 @@
         </div>
 
         <div class="mt-4">
-            <button type="submit" class="btn btn-success">Guardar</button>
+            <button type="submit" class="btn btn-secondary">Guardar</button>
             <a href="{{ route('categorias.index') }}" class="btn btn-secondary">Cancelar</a>
         </div>
     </form>
