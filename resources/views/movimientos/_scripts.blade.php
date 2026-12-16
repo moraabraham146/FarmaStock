@@ -24,6 +24,10 @@
             if (!esEntrada) prov.value = '';
             precioLabel.textContent = esEntrada ? 'Precio de costo'
                 : (tipo.value === 'salida' ? 'Precio de venta' : 'Precio costo / venta');
+            document.querySelectorAll('.solo-entrada').forEach(function (el) {
+                el.hidden = !esEntrada;
+                el.querySelectorAll('input').forEach(function (i) { i.disabled = !esEntrada; });
+            });
         }
 
         medicina.addEventListener('change', filtrarLotes);

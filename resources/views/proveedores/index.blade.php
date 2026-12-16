@@ -31,12 +31,12 @@
                             <td>{{ $proveedor->telefono ?? '—' }}</td>
                             <td>{{ $proveedor->correo ?? '—' }}</td>
                             <td class="text-end">
-                                <a href="{{ route('proveedores.edit', $proveedor->id) }}" class="btn btn-sm btn-warning">Editar</a>
+                                <a href="{{ route('proveedores.edit', $proveedor->id) }}" class="btn btn-sm btn-secondary">Editar</a>
                                 <form action="{{ route('proveedores.destroy', $proveedor->id) }}" method="POST" class="d-inline"
                                       onsubmit="return confirm('¿Eliminar {{ $proveedor->razon_social }}?');">
                                     @csrf
                                     @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+                                    <button type="submit" class="btn btn-sm btn-secondary">Eliminar</button>
                                 </form>
                             </td>
                         </tr>
