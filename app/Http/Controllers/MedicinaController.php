@@ -4,8 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Models\Categoria;
 use App\Models\Medicina;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
 
 /**
  * Controlador MedicinaController
@@ -18,7 +21,7 @@ class MedicinaController extends Controller
     /**
      * Muestra el listado de medicinas.
      */
-    public function index()
+    public function index(): View
     {
         $medicinas = Medicina::with('categoria')->orderBy('created_at', 'desc')->get();
 
@@ -26,11 +29,23 @@ class MedicinaController extends Controller
     }
 
     /**
+     * Muestra la vista general de almacén con medicinas, categorías y lotes.
+     */
+    public function inventario(): View
+    {
+        $medicinas = Medicina::with(['categoria', 'lotes'])
+            ->orderBy('nombre')
+            ->get();
+
+        return view('almacen.index', compact('medicinas'));
+    }
+
+    /**
      * Muestra formulario de creación.
      */
-    public function create()
+    public function create(): View
     {
-        $categorias = Categoria::all();
+        $categorias = Categoria::orderBy('nombre')->get();
 
         return view('medicinas.create', compact('categorias'));
     }
@@ -38,42 +53,40 @@ class MedicinaController extends Controller
     /**
      * Almacena una nueva medicina con validación completa.
      */
-    public function store(Request $request)
+    public function store(Request $request): RedirectResponse
     {
-        // 1. Validación estricta incluyendo campos obligatorios faltantes
-        $request->validate([
-            'codigo' => 'required|unique:medicinas,codigo|max:50',
-            'nombre' => 'required|max:150',
-            'categoria_id' => 'required|exists:categorias,id',
-            'principio_activo' => 'required|max:150',
-            'presentacion' => 'required|max:80',
-            'laboratorio' => 'required|max:100',
-            'precio_unitario' => 'required|numeric|min:0',
-            'stock_minimo' => 'nullable|integer|min:0',
+        $validated = $request->validate([
+            'codigo' => ['required', 'string', 'max:50', Rule::unique('medicinas', 'codigo')],
+            'nombre' => ['required', 'string', 'max:150'],
+            'categoria_id' => ['required', 'integer', 'exists:categorias,id'],
+            'principio_activo' => ['nullable', 'string', 'max:150'],
+            'presentacion' => ['required', 'string', 'max:80'],
+            'laboratorio' => ['nullable', 'string', 'max:100'],
+            'precio_unitario' => ['required', 'numeric', 'min:0'],
+            'stock_minimo' => ['nullable', 'integer', 'min:0'],
         ]);
 
         DB::beginTransaction();
 
         try {
             Medicina::create([
-                'codigo' => $request->codigo,
-                'nombre' => $request->nombre,
-                'categoria_id' => $request->categoria_id,
-                'principio_activo' => $request->principio_activo,
-                'presentacion' => $request->presentacion,
-                'laboratorio' => $request->laboratorio,
-                'precio_unitario' => $request->precio_unitario,
-                'stock_minimo' => $request->stock_minimo ?? 5,
+                'codigo' => $validated['codigo'],
+                'nombre' => $validated['nombre'],
+                'categoria_id' => $validated['categoria_id'],
+                'principio_activo' => $validated['principio_activo'] ?? null,
+                'presentacion' => $validated['presentacion'],
+                'laboratorio' => $validated['laboratorio'] ?? null,
+                'precio_unitario' => $validated['precio_unitario'],
+                'stock_minimo' => $validated['stock_minimo'] ?? 5,
                 'stock_total' => 0,
-                // Si el checkbox está marcado, retorna true, de lo contrario false
-                'requiere_recipe' => $request->has('requiere_recipe'),
+                // boolean() interpreta correctamente '0'/'1' (incluyendo el input hidden del formulario).
+                'requiere_recipe' => $request->boolean('requiere_recipe'),
             ]);
 
             DB::commit();
 
             return redirect()->route('medicinas.index')->with('success', 'Medicina registrada exitosamente.');
-
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             DB::rollBack();
 
             return back()->withErrors(['error' => 'Error al registrar: '.$e->getMessage()])->withInput();
@@ -81,12 +94,22 @@ class MedicinaController extends Controller
     }
 
     /**
+     * Muestra el detalle de una medicina junto con su categoría y lotes.
+     */
+    public function show(int|string $id): View
+    {
+        $medicina = Medicina::with(['categoria', 'lotes'])->findOrFail($id);
+
+        return view('medicinas.show', compact('medicina'));
+    }
+
+    /**
      * Muestra formulario de edición.
      */
-    public function edit($id)
+    public function edit(int|string $id): View
     {
         $medicina = Medicina::findOrFail($id);
-        $categorias = Categoria::all();
+        $categorias = Categoria::orderBy('nombre')->get();
 
         return view('medicinas.edit', compact('medicina', 'categorias'));
     }
@@ -94,32 +117,31 @@ class MedicinaController extends Controller
     /**
      * Actualiza medicina con validación robusta.
      */
-    public function update(Request $request, $id)
+    public function update(Request $request, int|string $id): RedirectResponse
     {
         $medicina = Medicina::findOrFail($id);
 
-        // Validación para update incluyendo campos faltantes
-        $request->validate([
-            'codigo' => 'required|max:50|unique:medicinas,codigo,'.$medicina->id,
-            'nombre' => 'required|max:150',
-            'categoria_id' => 'required|exists:categorias,id',
-            'principio_activo' => 'required|max:150',
-            'presentacion' => 'required|max:80',
-            'laboratorio' => 'required|max:100',
-            'precio_unitario' => 'required|numeric|min:0',
-            'stock_minimo' => 'required|integer|min:0', // Aseguramos que tome el valor de la vista
+        $validated = $request->validate([
+            'codigo' => ['required', 'string', 'max:50', Rule::unique('medicinas', 'codigo')->ignore($medicina->id)],
+            'nombre' => ['required', 'string', 'max:150'],
+            'categoria_id' => ['required', 'integer', 'exists:categorias,id'],
+            'principio_activo' => ['nullable', 'string', 'max:150'],
+            'presentacion' => ['required', 'string', 'max:80'],
+            'laboratorio' => ['nullable', 'string', 'max:100'],
+            'precio_unitario' => ['required', 'numeric', 'min:0'],
+            'stock_minimo' => ['required', 'integer', 'min:0'],
         ]);
 
         $medicina->update([
-            'codigo' => $request->codigo,
-            'nombre' => $request->nombre,
-            'categoria_id' => $request->categoria_id,
-            'principio_activo' => $request->principio_activo,
-            'presentacion' => $request->presentacion,
-            'laboratorio' => $request->laboratorio,
-            'precio_unitario' => $request->precio_unitario,
-            'stock_minimo' => $request->stock_minimo, // Ahora sí guarda el valor de edición
-            'requiere_recipe' => $request->has('requiere_recipe'),
+            'codigo' => $validated['codigo'],
+            'nombre' => $validated['nombre'],
+            'categoria_id' => $validated['categoria_id'],
+            'principio_activo' => $validated['principio_activo'] ?? null,
+            'presentacion' => $validated['presentacion'],
+            'laboratorio' => $validated['laboratorio'] ?? null,
+            'precio_unitario' => $validated['precio_unitario'],
+            'stock_minimo' => $validated['stock_minimo'],
+            'requiere_recipe' => $request->boolean('requiere_recipe'),
         ]);
 
         return redirect()->route('medicinas.index')->with('success', 'Medicina actualizada correctamente.');
@@ -128,7 +150,7 @@ class MedicinaController extends Controller
     /**
      * Elimina registro.
      */
-    public function destroy($id)
+    public function destroy(int|string $id): RedirectResponse
     {
         Medicina::findOrFail($id)->delete();
 

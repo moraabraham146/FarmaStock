@@ -30,7 +30,7 @@ class ProveedorCrudTest extends TestCase
         $response = $this->get(route('proveedores.create'));
 
         $response->assertOk();
-        $response->assertSee('Registrar Nuevo Proveedor');
+        $response->assertSee('Nuevo proveedor');
         $response->assertSee(route('proveedores.store'));
     }
 

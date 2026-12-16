@@ -17,7 +17,5 @@ Route::resource('categorias', CategoriaController::class);
 Route::resource('proveedores', ProveedorController::class)->parameters(['proveedores' => 'proveedor']);
 Route::resource('movimientos', MovimientoController::class);
 
-// Ruta del módulo de inventario general (carpeta resources/views/almacen)
-Route::get('/inventario', function () {
-    return view('almacen.index');
-})->name('inventario.index');
+// Ruta del módulo de inventario general / almacén (carpeta resources/views/almacen)
+Route::get('/inventario', [MedicinaController::class, 'inventario'])->name('inventario.index');

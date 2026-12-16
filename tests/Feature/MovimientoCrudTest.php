@@ -27,7 +27,7 @@ class MovimientoCrudTest extends TestCase
         $response = $this->get(route('movimientos.index'));
 
         $response->assertOk();
-        $response->assertSee('Movimientos de Almacén');
+        $response->assertSee('Movimientos de inventario');
         $response->assertSee($medicina->nombre);
         $response->assertSee($movimiento->motivo);
     }

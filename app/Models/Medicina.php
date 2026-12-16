@@ -4,10 +4,12 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Modelo Medicina
- * 
+ *
  * Gestiona el catálogo de fármacos, precios, umbrales de stock y relaciones de inventario.
  */
 class Medicina extends Model
@@ -26,13 +28,26 @@ class Medicina extends Model
         'precio_unitario',
         'stock_minimo',
         'stock_total',
-        'requiere_recipe'
+        'requiere_recipe',
     ];
 
     /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'precio_unitario' => 'decimal:2',
+            'stock_minimo' => 'integer',
+            'stock_total' => 'integer',
+            'requiere_recipe' => 'boolean',
+        ];
+    }
+
+    /**
      * Relación inversa de uno a muchos: Una medicina pertenece a una categoría.
-     * 
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo
+     *
+     * @return BelongsTo
      */
     public function categoria()
     {
@@ -41,8 +56,8 @@ class Medicina extends Model
 
     /**
      * Relación de uno a muchos: Una medicina posee múltiples lotes de vencimiento.
-     * 
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany
+     *
+     * @return HasMany
      */
     public function lotes()
     {
