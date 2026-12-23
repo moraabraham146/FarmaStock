@@ -6,6 +6,7 @@ CREATE TABLE IF NOT EXISTS users (
     name VARCHAR(255) NOT NULL,
     email VARCHAR(255) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
+    rol VARCHAR(30) NOT NULL DEFAULT 'farmaceuta' CHECK (rol IN ('admin', 'farmaceuta')),
     created_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP
 );
@@ -82,18 +83,33 @@ CREATE TABLE movimientos_inventario (
     CONSTRAINT fk_mov_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT
 );
 
+-- Tabla de Auditorías (para AuditService)
+CREATE TABLE IF NOT EXISTS auditorias (
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGINT NULL,
+    accion VARCHAR(50) NOT NULL,
+    modulo VARCHAR(100) NOT NULL,
+    detalle TEXT NULL,
+    created_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP(0) WITHOUT TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_auditorias_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+);
+
 -- Índices recomendados para acelerar consultas de inventario y vencimientos
 CREATE INDEX idx_medicinas_nombre ON medicinas(nombre);
 CREATE INDEX idx_lotes_vencimiento ON lotes(fecha_vencimiento);
 CREATE INDEX idx_movimientos_tipo_fecha ON movimientos_inventario(tipo, created_at);
+CREATE INDEX idx_auditorias_user_id ON auditorias(user_id);
+CREATE INDEX idx_auditorias_accion ON auditorias(accion);
 
 -- ==========================================================
 -- INSERCIÓN DE DATOS INICIALES
 -- ==========================================================
 
--- 0. Usuario inicial (id = 1)
-INSERT INTO users (id, name, email, password) VALUES
-(1, 'Pedro Perez', 'farmaceuta@farmastock.com', '$2y$12$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi')
+-- 0. Usuarios iniciales (farmaceuta = id 1, admin = id 2)
+INSERT INTO users (id, name, email, password, rol) VALUES
+(1, 'Pedro Perez', 'farmaceuta@farmastock.com', '$2y$12$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'farmaceuta'),
+(2, 'Administrador', 'admin@farmastock.com', '$2y$12$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin')
 ON CONFLICT (id) DO NOTHING;
 
 -- Categorías
@@ -176,3 +192,4 @@ SELECT setval(pg_get_serial_sequence('proveedores', 'id'), COALESCE((SELECT MAX(
 SELECT setval(pg_get_serial_sequence('medicinas', 'id'), COALESCE((SELECT MAX(id) FROM medicinas), 1));
 SELECT setval(pg_get_serial_sequence('lotes', 'id'), COALESCE((SELECT MAX(id) FROM lotes), 1));
 SELECT setval(pg_get_serial_sequence('movimientos_inventario', 'id'), COALESCE((SELECT MAX(id) FROM movimientos_inventario), 1));
+SELECT setval(pg_get_serial_sequence('auditorias', 'id'), COALESCE((SELECT MAX(id) FROM auditorias), 1));
